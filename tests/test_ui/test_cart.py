@@ -52,6 +52,32 @@ def test_remove_item_from_cart(logged_in_page):
     # 等 Backpack 从购物车里消失，再断言只剩 Bike Light
     expect(logged_in_page.locator(CART_ITEM_NAMES)).to_have_count(1)
     expect(logged_in_page.locator(CART_ITEM_NAMES).first).to_have_text("Sauce Labs Bike Light")
+    # 角标也要跟着从 2 变回 1
+    expect(logged_in_page.locator("[data-test='shopping-cart-badge']")).to_have_text("1")
+
+
+def test_removing_all_items_empties_cart(logged_in_page):
+    logged_in_page.locator("[data-test='add-to-cart-sauce-labs-backpack']").click()
+    logged_in_page.locator("[data-test='add-to-cart-sauce-labs-bike-light']").click()
+    open_cart(logged_in_page)
+
+    logged_in_page.locator("[data-test='remove-sauce-labs-backpack']").click()
+    expect(logged_in_page.locator(CART_ITEM_NAMES)).to_have_count(1)
+
+    logged_in_page.locator("[data-test='remove-sauce-labs-bike-light']").click()
+    expect(logged_in_page.locator(CART_ITEM_NAMES)).to_have_count(0)
+    # 空车后角标元素整个消失
+    expect(logged_in_page.locator("[data-test='shopping-cart-badge']")).to_have_count(0)
+
+
+def test_continue_shopping_returns_to_inventory(logged_in_page):
+    logged_in_page.locator("[data-test='add-to-cart-sauce-labs-backpack']").click()
+    open_cart(logged_in_page)
+    logged_in_page.locator("[data-test='continue-shopping']").click()
+
+    expect(logged_in_page).to_have_url("https://www.saucedemo.com/inventory.html")
+    # 回到列表后购物车内容仍在
+    expect(logged_in_page.locator("[data-test='shopping-cart-badge']")).to_have_text("1")
 
 # 购物车状态在刷新后仍然保留（存在 localStorage 里）
 def test_cart_survives_reload(logged_in_page):

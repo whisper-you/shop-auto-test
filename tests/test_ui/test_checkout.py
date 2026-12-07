@@ -10,12 +10,17 @@ FORM = {
 }
 
 
-def open_checkout(page):
-    page.locator("[data-test='add-to-cart-sauce-labs-backpack']").click()
+def open_checkout(page, products=("sauce-labs-backpack",)):
+    for slug in products:
+        page.locator(f"[data-test='add-to-cart-{slug}']").click()
     page.locator("[data-test='shopping-cart-link']").click()
     page.locator("[data-test='cart-list']").wait_for(state="visible")
     page.locator("[data-test='checkout']").click()
     expect(page).to_have_url("https://www.saucedemo.com/checkout-step-one.html")
+
+
+def money(text):
+    return float(text.rsplit("$", 1)[1])
 
 
 def fill_checkout_form(page, skip=None):
@@ -47,6 +52,25 @@ def test_checkout_success(logged_in_page):
     expect(logged_in_page.locator("[data-test='complete-header']")).to_have_text(
         "Thank you for your order!"
     )
+
+
+def test_checkout_tax_and_total_match_subtotal(logged_in_page):
+    open_checkout(
+        logged_in_page,
+        products=("sauce-labs-backpack", "sauce-labs-bike-light"),
+    )
+    fill_checkout_form(logged_in_page)
+    logged_in_page.locator("[data-test='continue']").click()
+    expect(logged_in_page).to_have_url("https://www.saucedemo.com/checkout-step-two.html")
+
+    subtotal = money(logged_in_page.locator("[data-test='subtotal-label']").inner_text())
+    tax = money(logged_in_page.locator("[data-test='tax-label']").inner_text())
+    total = money(logged_in_page.locator("[data-test='total-label']").inner_text())
+
+    # Backpack 29.99 + Bike Light 9.99 = 39.98，站点税率 8%
+    assert subtotal == 39.98
+    assert tax == round(subtotal * 0.08, 2)
+    assert total == round(subtotal + tax, 2)
 
 
 # 演示站已知缺陷：空购物车也能一路走到下单成功。
