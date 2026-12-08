@@ -13,8 +13,11 @@
 | 2026-12-07 | 全量 37 条（接口 14 + UI 23） | 34 passed + 3 xfailed | 93.41s |
 | 2026-12-07 | 全量 37 条（fixture 分层后） | 34 passed + 3 xfailed | 82.33s |
 | 2026-12-08 | 全量 43 条（接口 14 + UI 29） | 40 passed + 3 xfailed | 97.57s |
+| 2026-12-08 | 全量 43 条（UI 用例改成 POM） | 40 passed + 3 xfailed | 94.00s |
 
 当前用例：43 条。接口 14 条（冒烟 14 条）；UI 29 条——登录/会话 7 条、购物车 8 条、商品与排序 8 条、结算 6 条。
+
+UI 用例通过 `pages/` 下的页面对象操作：`LoginPage`、`InventoryPage`、`CartPage`、`CheckoutPage`。选择器和页面动作都在页面对象里，测试文件只写业务步骤和断言；以后站点改版只需要改对应页面对象。
 
 3 条 xfailed 是**故意记录演示站已知缺陷**，不是脚本失败：
 - `problem_user` / `error_user` 下商品排序不生效（2 条）；

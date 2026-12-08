@@ -1,6 +1,9 @@
 import pytest
 from playwright.sync_api import expect
 
+from pages.checkout_page import CheckoutPage
+from pages.inventory_page import InventoryPage
+
 pytestmark = pytest.mark.ui
 
 FORM = {
@@ -10,22 +13,16 @@ FORM = {
 }
 
 
-def open_checkout(page, products=("sauce-labs-backpack",)):
+def open_checkout(page, products=("sauce-labs-backpack",)) -> CheckoutPage:
+    inventory = InventoryPage(page)
     for slug in products:
-        page.locator(f"[data-test='add-to-cart-{slug}']").click()
-    page.locator("[data-test='shopping-cart-link']").click()
-    page.locator("[data-test='cart-list']").wait_for(state="visible")
-    page.locator("[data-test='checkout']").click()
-    expect(page).to_have_url("https://www.saucedemo.com/checkout-step-one.html")
+        inventory.add_to_cart(slug)
+    return inventory.open_cart().checkout()
 
 
-def money(text):
-    return float(text.rsplit("$", 1)[1])
-
-
-def fill_checkout_form(page, skip=None):
+def fill_checkout_form(checkout, skip=None):
     for field, value in FORM.items():
-        page.locator(f"[data-test='{field}']").fill("" if field == skip else value)
+        checkout.fill_field(field, "" if field == skip else value)
 
 
 @pytest.mark.parametrize(
@@ -37,35 +34,31 @@ def fill_checkout_form(page, skip=None):
     ],
 )
 def test_checkout_requires_all_fields(logged_in_page, missing, expected_error):
-    open_checkout(logged_in_page)
-    fill_checkout_form(logged_in_page, skip=missing)
-    logged_in_page.locator("[data-test='continue']").click()
-    expect(logged_in_page.locator(".error-message-container")).to_contain_text(expected_error)
+    checkout = open_checkout(logged_in_page)
+    fill_checkout_form(checkout, skip=missing)
+    checkout.submit()
+    checkout.expect_error(expected_error)
 
 
 def test_checkout_success(logged_in_page):
-    open_checkout(logged_in_page)
-    fill_checkout_form(logged_in_page)
-    logged_in_page.locator("[data-test='continue']").click()
-    expect(logged_in_page).to_have_url("https://www.saucedemo.com/checkout-step-two.html")
-    logged_in_page.locator("[data-test='finish']").click()
-    expect(logged_in_page.locator("[data-test='complete-header']")).to_have_text(
-        "Thank you for your order!"
-    )
+    checkout = open_checkout(logged_in_page)
+    fill_checkout_form(checkout)
+    checkout.continue_to_overview()
+    checkout.finish()
+    checkout.expect_complete_header("Thank you for your order!")
 
 
 def test_checkout_tax_and_total_match_subtotal(logged_in_page):
-    open_checkout(
+    checkout = open_checkout(
         logged_in_page,
         products=("sauce-labs-backpack", "sauce-labs-bike-light"),
     )
-    fill_checkout_form(logged_in_page)
-    logged_in_page.locator("[data-test='continue']").click()
-    expect(logged_in_page).to_have_url("https://www.saucedemo.com/checkout-step-two.html")
+    fill_checkout_form(checkout)
+    checkout.continue_to_overview()
 
-    subtotal = money(logged_in_page.locator("[data-test='subtotal-label']").inner_text())
-    tax = money(logged_in_page.locator("[data-test='tax-label']").inner_text())
-    total = money(logged_in_page.locator("[data-test='total-label']").inner_text())
+    subtotal = checkout.subtotal()
+    tax = checkout.tax()
+    total = checkout.total()
 
     # Backpack 29.99 + Bike Light 9.99 = 39.98，站点税率 8%
     assert subtotal == 39.98
