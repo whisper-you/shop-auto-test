@@ -18,6 +18,19 @@ def test_locked_out_user_sees_error(page):
     expect(page.locator(".error-message-container")).to_contain_text("locked out")
 
 
+@pytest.mark.parametrize(
+    "username, password, expected_error",
+    [
+        ("standard_user", "wrong_password", "Username and password do not match any user"),
+        ("", "secret_sauce", "Username is required"),
+        ("standard_user", "", "Password is required"),
+    ],
+)
+def test_login_rejects_invalid_input(page, username, password, expected_error):
+    LoginPage(page).login(username, password)
+    expect(page.locator(".error-message-container")).to_contain_text(expected_error)
+
+
 # 未登录直接访问受保护页面：应跳回登录页并提示
 def test_inventory_requires_login(page):
     page.goto("https://www.saucedemo.com/inventory.html")

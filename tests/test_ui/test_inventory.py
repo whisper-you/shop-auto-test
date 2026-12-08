@@ -10,6 +10,18 @@ NAMES = "[data-test='inventory-item-name']"
 PRICES = "[data-test='inventory-item-price']"
 
 
+def test_sort_by_name_a_to_z(logged_in_page):
+    logged_in_page.select_option(SORT, "az")
+    expect(logged_in_page.locator(NAMES)).to_have_text([
+        "Sauce Labs Backpack",
+        "Sauce Labs Bike Light",
+        "Sauce Labs Bolt T-Shirt",
+        "Sauce Labs Fleece Jacket",
+        "Sauce Labs Onesie",
+        "Test.allTheThings() T-Shirt (Red)",
+    ])
+
+
 def test_sort_by_name_z_to_a(logged_in_page):
     logged_in_page.select_option(SORT, "za")
     expect(logged_in_page.locator(NAMES)).to_have_text([
@@ -32,6 +44,30 @@ def test_sort_by_price_low_to_high(logged_in_page):
         "$29.99",
         "$49.99",
     ])
+
+
+def test_sort_by_price_high_to_low(logged_in_page):
+    logged_in_page.select_option(SORT, "hilo")
+    expect(logged_in_page.locator(PRICES)).to_have_text([
+        "$49.99",
+        "$29.99",
+        "$15.99",
+        "$15.99",
+        "$9.99",
+        "$7.99",
+    ])
+
+
+def test_price_ties_keep_name_order(logged_in_page):
+    # 两件 $15.99 的商品：无论升序还是降序，都按名称保持 Bolt 在前
+    for direction in ("lohi", "hilo"):
+        logged_in_page.select_option(SORT, direction)
+        expect(logged_in_page.locator(NAMES).nth(2)).to_have_text(
+            "Sauce Labs Bolt T-Shirt"
+        )
+        expect(logged_in_page.locator(NAMES).nth(3)).to_have_text(
+            "Test.allTheThings() T-Shirt (Red)"
+        )
 
 
 # 演示站已知缺陷：problem_user 下六件商品用的是同一张 404 占位图。
