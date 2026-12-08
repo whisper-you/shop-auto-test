@@ -1,6 +1,13 @@
+import allure
 import pytest
 
-pytestmark = [pytest.mark.api, pytest.mark.smoke]
+pytestmark = [
+    pytest.mark.api,
+    pytest.mark.smoke,
+    allure.epic("JSONPlaceholder API"),
+    allure.feature("评论 Comments"),
+    allure.severity(allure.severity_level.NORMAL),
+]
 
 
 def test_get_comments_for_post_returns_only_that_post(api, base_url):
@@ -22,6 +29,7 @@ def test_get_comment_returns_expected_fields(api, base_url):
     assert data["body"]
 
 
+@allure.title("文章 {post_id} 应有 5 条评论")
 @pytest.mark.parametrize("post_id", [1, 50, 100])
 def test_each_post_has_five_comments(api, base_url, post_id):
     resp = api.get(f"{base_url}/posts/{post_id}/comments", timeout=10)

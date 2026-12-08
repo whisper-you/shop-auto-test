@@ -6,6 +6,9 @@
 # 运行时候不起作用，不用管
 from __future__ import annotations
 from typing import TYPE_CHECKING
+
+import allure
+
 if TYPE_CHECKING:
     from playwright.sync_api import Page
 
@@ -22,6 +25,7 @@ class LoginPage:
         self.login_button = page.get_by_role("button", name="Login")
 
     # 登录函数，分四步
+    @allure.step("打开登录页并登录：{user}")
     def login(self, user: str, pwd: str):
         """
         打开saucedemo
@@ -33,8 +37,9 @@ class LoginPage:
         self.username.fill(user)
         self.password.fill(pwd)
         self.login_button.click()
-    
+
     # 断言函数，expect是playwright的断言，检查登录成功与否
+    @allure.step("确认登录成功，进入商品列表")
     def expect_success(self):
         from playwright.sync_api import expect
         expect(self.page).to_have_url("https://www.saucedemo.com/inventory.html")

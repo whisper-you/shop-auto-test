@@ -1,5 +1,14 @@
+import allure
 import pytest
-pytestmark = [pytest.mark.api, pytest.mark.smoke]
+
+pytestmark = [
+    pytest.mark.api,
+    pytest.mark.smoke,
+    allure.epic("JSONPlaceholder API"),
+    allure.feature("文章 Posts"),
+    allure.severity(allure.severity_level.NORMAL),
+]
+@allure.title("获取文章 {post_id} 的字段")
 @pytest.mark.parametrize("post_id", [1, 2, 100])
 def test_get_post_returns_expected_fields(api, base_url, post_id):
     resp = api.get(f"{base_url}/posts/{post_id}", timeout=10)

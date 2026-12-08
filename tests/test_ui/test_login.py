@@ -1,9 +1,15 @@
+import allure
 import pytest
 from playwright.sync_api import expect
 
 from pages.login_page import LoginPage
 
-pytestmark = pytest.mark.ui
+pytestmark = [
+    pytest.mark.ui,
+    allure.epic("SauceDemo 电商"),
+    allure.feature("登录与会话"),
+    allure.severity(allure.severity_level.CRITICAL),
+]
 
 
 def test_valid_login_goes_to_inventory(page):
@@ -18,6 +24,7 @@ def test_locked_out_user_sees_error(page):
     expect(page.locator(".error-message-container")).to_contain_text("locked out")
 
 
+@allure.title("拒绝无效输入：{username!r} / {password!r}")
 @pytest.mark.parametrize(
     "username, password, expected_error",
     [

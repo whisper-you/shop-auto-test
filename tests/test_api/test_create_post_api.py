@@ -1,6 +1,13 @@
+import allure
 import pytest
 
-pytestmark = [pytest.mark.api, pytest.mark.smoke]
+pytestmark = [
+    pytest.mark.api,
+    pytest.mark.smoke,
+    allure.epic("JSONPlaceholder API"),
+    allure.feature("创建文章"),
+    allure.severity(allure.severity_level.NORMAL),
+]
 
 
 def test_create_post_returns_201_with_new_id(api, base_url):

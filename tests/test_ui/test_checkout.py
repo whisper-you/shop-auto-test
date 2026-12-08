@@ -1,10 +1,16 @@
+import allure
 import pytest
 from playwright.sync_api import expect
 
 from pages.checkout_page import CheckoutPage
 from pages.inventory_page import InventoryPage
 
-pytestmark = pytest.mark.ui
+pytestmark = [
+    pytest.mark.ui,
+    allure.epic("SauceDemo 电商"),
+    allure.feature("结算"),
+    allure.severity(allure.severity_level.CRITICAL),
+]
 
 FORM = {
     "firstName": "Jon",
@@ -13,6 +19,7 @@ FORM = {
 }
 
 
+@allure.step("打开结算页")
 def open_checkout(page, products=("sauce-labs-backpack",)) -> CheckoutPage:
     inventory = InventoryPage(page)
     for slug in products:
@@ -20,11 +27,13 @@ def open_checkout(page, products=("sauce-labs-backpack",)) -> CheckoutPage:
     return inventory.open_cart().checkout()
 
 
+@allure.step("填写收货信息")
 def fill_checkout_form(checkout, skip=None):
     for field, value in FORM.items():
         checkout.fill_field(field, "" if field == skip else value)
 
 
+@allure.title("缺少 {missing} 时应提示 {expected_error}")
 @pytest.mark.parametrize(
     "missing, expected_error",
     [

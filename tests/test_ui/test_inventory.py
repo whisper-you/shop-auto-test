@@ -1,10 +1,16 @@
+import allure
 import pytest
 from playwright.sync_api import expect
 
 from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
 
-pytestmark = pytest.mark.ui
+pytestmark = [
+    pytest.mark.ui,
+    allure.epic("SauceDemo 电商"),
+    allure.feature("商品与排序"),
+    allure.severity(allure.severity_level.NORMAL),
+]
 
 
 def test_sort_by_name_a_to_z(logged_in_page):
@@ -79,6 +85,7 @@ def test_problem_user_products_share_the_same_broken_image(page):
     assert "404" in srcs[0]
 
 
+@allure.title("{username} 下排序应生效")
 @pytest.mark.parametrize("username", ["problem_user", "error_user"])
 @pytest.mark.xfail(reason="演示站已知缺陷：这两位用户下商品排序不生效", strict=True)
 def test_sort_works_for_defect_users(page, username):

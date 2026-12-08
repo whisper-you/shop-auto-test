@@ -1,9 +1,15 @@
+import allure
 import pytest
 from playwright.sync_api import expect
 
 from pages.inventory_page import InventoryPage
 
-pytestmark = pytest.mark.ui     # 给这个文件打一个标签
+pytestmark = [
+    pytest.mark.ui,                 # 给这个文件打一个标签
+    allure.epic("SauceDemo 电商"),
+    allure.feature("购物车"),
+    allure.severity(allure.severity_level.NORMAL),
+]
 
 
 def test_add_backpack_to_cart(logged_in_page):
@@ -73,6 +79,7 @@ def test_cart_survives_reload(logged_in_page):
     inventory.expect_badge("1")
 
 
+@allure.title("加购单件商品：{product_name}")
 @pytest.mark.parametrize("slug, product_name", [
     ("sauce-labs-backpack", "Sauce Labs Backpack"),
     ("sauce-labs-bike-light", "Sauce Labs Bike Light")
