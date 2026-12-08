@@ -20,6 +20,8 @@
 
 UI 用例通过 `pages/` 下的页面对象操作：`LoginPage`、`InventoryPage`、`CartPage`、`CheckoutPage`。选择器和页面动作都在页面对象里，测试文件只写业务步骤和断言；以后站点改版只需要改对应页面对象。
 
+测试设计（测什么、不测什么、优先级与用例设计方法、已知限制）见 [TEST_DESIGN.md](TEST_DESIGN.md)。
+
 3 条 xfailed 是**故意记录演示站已知缺陷**，不是脚本失败：
 - `problem_user` / `error_user` 下商品排序不生效（2 条）；
 - 空购物车也能一路走到下单成功（1 条）。
